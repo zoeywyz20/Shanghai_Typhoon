@@ -3,7 +3,6 @@ set -euo pipefail
 
 ML_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 ML_PYTHON=${HEVA_ML_PYTHON:-/home/wyz/miniconda3/envs/sfincs_physics/bin/python}
-PPT_PYTHON=${HEVA_PPT_PYTHON:-python}
 THREADS=${HEVA_ML_THREADS:-12}
 export PYTHONPATH="$ML_ROOT/.deps:$ML_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS="$THREADS"
@@ -35,4 +34,3 @@ done
 for figure in validation shap_dimension shap_indicator spatial_attribution; do
   "$ML_PYTHON" -m ml_shap.ensemble24_comparison_figures "$figure"
 done
-"$PPT_PYTHON" -m ml_shap.ensemble24_comparison_ppt
