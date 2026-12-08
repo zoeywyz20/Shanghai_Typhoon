@@ -1,0 +1,39 @@
+analysis_id: fdda_heva_24cases_20261020
+reference_case: case20
+event_window_utc:
+- '2024-09-12T00:00:00'
+- '2024-09-18T00:00:00'
+interval_minutes: 30
+expected_land_cells: 6872
+hotspot_count: 688
+workers: 2
+fai_epsilon: 1.0e-06
+thresholds:
+  strong_wind_ms: 17.2
+  heavy_rain_rate_mm_h: 10.0
+  precipitation_negative_tolerance_mm: 0.0001
+  fai_epsilon: 1.0e-06
+paths:
+  wrf_root: /home/wyz/wrf/WRF-4.3.3/9-3-1-new
+  archive_case20: /home/wyz/wrf/WRF-4.3.3/9-3-1/wrfout
+  legacy_project: /home/wyz/wrf/ESA_DATA/dynamic_heva
+  legacy_release: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/five_case_equal_weight
+  output_root: /home/wyz/wrf/WRF-4.3.3/9-3-1-new/outputs/fdda_heva_24cases
+normalization:
+  dynamic: pooled_all_included_cases_and_valid_land_cells
+  static: frozen_legacy_normalization_parameters
+  risk: pooled_all_included_cases_reconstructed_physical_building_baseline
+  precision: float64_after_legacy_float32_hazard_extraction
+statistics:
+  sd_ddof: 0
+  finite_quantiles: numpy_linear_conditional_on_finite_including_zero
+  extended_quantiles: inverse_empirical_cdf_with_unreachable_positive_infinity
+  low_margin: case20_finite_margin_lower_quartile_including_already_zero
+  meteorological_outlier: Before H/R/M inspection, score each non-reference member
+    as the equal-weight mean of six spatial RMS differences from case20 divided by
+    each indicator's ensemble-pooled P90-P10 range; mark scores above Q3+1.5*IQR among
+    non-reference members. If none, retain none as outliers and additionally remove
+    the single largest score as a labelled stress test. Never select by risk or city
+    ranks.
+  set_sensitivity: fixed_primary_scale_and_refitted_dynamic_endpoints
+interpretation: single_historical_typhoon_configuration_ensemble_without_probability_weights

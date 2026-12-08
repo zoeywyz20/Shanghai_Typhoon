@@ -1,0 +1,83 @@
+analysis_id: five_representative_cases_equal_weight_2024
+status: FIVE_COMPLETED_REPRESENTATIVE_SCENARIOS
+baseline: case20
+timezone_local: Asia/Shanghai
+common_window_utc: [2024-09-12T00:00:00, 2024-09-18T00:00:00]
+scenarios:
+  case20:
+    label_cn: 基准/综合最接近观测型
+    wrfout_dir: /home/wyz/wrf/WRF-4.3.3/9-3-1/wrfout
+    fdda: {guv: 0.0006, gt: 0.0, gq: 0.00001, gfdda_end_h: 48}
+  case12:
+    label_cn: 西南—西侧最近接近型
+    wrfout_dir: /home/wyz/wrf/WRF-4.3.3/9-3-1-new/fdda_heva_12_guv3e-4_gt0_gq1e-5_end48
+    fdda: {guv: 0.0003, gt: 0.0, gq: 0.00001, gfdda_end_h: 48}
+  case14:
+    label_cn: 近上海强风圈—强降水影响型
+    wrfout_dir: /home/wyz/wrf/WRF-4.3.3/9-3-1-new/fdda_heva_14_guv3e-4_gt1e-4_gq0_end48
+    fdda: {guv: 0.0003, gt: 0.0001, gq: 0.0, gfdda_end_h: 48}
+  case15:
+    label_cn: 北侧接近—中等风雨型
+    wrfout_dir: /home/wyz/wrf/WRF-4.3.3/9-3-1-new/fdda_heva_15_guv3e-4_gt1e-4_gq1e-5_end72
+    fdda: {guv: 0.0003, gt: 0.0001, gq: 0.00001, gfdda_end_h: 72}
+  case19:
+    label_cn: 北侧最近接近型
+    wrfout_dir: /home/wyz/wrf/WRF-4.3.3/9-3-1-new/fdda_heva_19_guv6e-4_gt0_gq1e-5_end72
+    fdda: {guv: 0.0006, gt: 0.0, gq: 0.00001, gfdda_end_h: 72}
+
+inputs:
+  track_centers_csv: /home/wyz/wrf/ESA_DATA/fdda_25_track_centers_3hourly.csv
+  base_static_nc: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/static/static_indicators.nc
+  district_weights: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/static/grid_district_weights.parquet
+  district_boundaries: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/static/shanghai_districts_16_qc.geojson
+  official_statistics: /home/wyz/wrf/ESA_DATA/dynamic_heva/inputs/derived/statistics_2024/official_district_statistics_2024.csv
+  slope_1km: /home/wyz/wrf/ESA_DATA/dynamic_heva/inputs/derived/terrain_1km/SLOPE_1KM/slope_1km
+  rdls_1km: /home/wyz/wrf/ESA_DATA/dynamic_heva/inputs/derived/terrain_1km/RDLS_1KM/rdls_1km
+  fvc_2024_nc: /home/wyz/wrf/ESA_DATA/dynamic_heva/inputs/derived/fvc_2024_all_scenes/fvc_sentinel2_2024_d03.nc
+  gdp_2020_shanghai_tif: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/static/static_indicator_maps/市/2020/地学大数据分析_上海市_2020.tif
+  building_height_asset_nc: /home/wyz/wrf/ESA_DATA/dynamic_heva/inputs/derived/building_height_2025/building_height_asset_d03.nc
+
+output_root: /home/wyz/wrf/ESA_DATA/dynamic_heva/outputs/five_case_equal_weight
+thresholds:
+  strong_wind_ms: 17.2
+  heavy_rain_rate_mm_h: 10.0
+  precipitation_negative_tolerance_mm: 0.0001
+  fai_epsilon: 0.000001
+
+weighting:
+  method: equal_within_dimension
+  use_ahp: false
+  use_entropy_weight: false
+
+indicators:
+  H:
+    - {abbr: WMAX, variable: wind_max_ms, direction: positive, name_cn: 过程最大10米风速, unit: m s-1}
+    - {abbr: WDUR, variable: strong_wind_duration_h, direction: positive, name_cn: 强风持续时间, unit: h}
+    - {abbr: R1H, variable: rain_max_1h_mm, direction: positive, name_cn: 最大1小时降水, unit: mm}
+    - {abbr: R3H, variable: rain_max_3h_mm, direction: positive, name_cn: 最大3小时降水, unit: mm}
+    - {abbr: RTOT, variable: rain_total_mm, direction: positive, name_cn: 过程累计降水, unit: mm}
+    - {abbr: RDUR, variable: heavy_rain_duration_h, direction: positive, name_cn: 强降水持续时间, unit: h}
+    - {abbr: DC, variable: road_density_drainage_proxy, direction: negative, name_cn: 排水能力代理, unit: '1'}
+    - {abbr: FVC, variable: fvc_sentinel2_2024_all_scenes, direction: negative, name_cn: Sentinel-2 NDVI反演年度植被覆盖度, unit: '1'}
+    - {abbr: SL, variable: slope_1km_degree, direction: positive, name_cn: 坡度, unit: degree}
+    - {abbr: RDLS, variable: rdls_1km_index, direction: positive, name_cn: 地形起伏度, unit: dimensionless index, formula: '[Max(H)-Min(H)]*[1-P(A)/A]/500'}
+  E:
+    - {abbr: PD, variable: population_density_per_km2, direction: positive, name_cn: 人口密度, unit: person km-2}
+    - {abbr: ASSET, variable: building_volume_density_2025_m3_per_km2, direction: positive, name_cn: 带高度建筑体量密度资产代理, unit: m3 km-2}
+  V:
+    - {abbr: AGE65, variable: elderly_ratio_65_plus, direction: positive, name_cn: 65岁及以上人口比例, unit: fraction}
+    - {abbr: AGE014, variable: child_ratio_0_14, direction: positive, name_cn: 0-14岁人口比例, unit: fraction}
+    - {abbr: GDP, variable: gdp_2020_grid, direction: positive, name_cn: 2020年GDP空间栅格, unit: 10k RMB km-2}
+  A:
+    - {abbr: SHELTER, variable: distance_to_shelter_service_proxy_2024_km, direction: negative, name_cn: 公共服务与避难设施可达能力代理, unit: km}
+    - {abbr: DFS, variable: distance_to_fire_station_2024_km, direction: negative, name_cn: 消防站可达能力, unit: km}
+    - {abbr: DH, variable: distance_to_hospital_2024_km, direction: negative, name_cn: 医院静态可达能力, unit: km}
+
+method_notes:
+  fvc: All locally indexed qualified 2024 Sentinel-2 L2A scenes are used with SCL masking, quarterly median compositing, robust 5/95 percent endpoints, a linear dimidiate-pixel model, annual quarterly median, and at least three valid quarters.
+  gdp: The local Shanghai-city 2020 GDP raster replaces district-uniform GDP; native values are in 10,000 RMB per 1 km grid and are reprojected to D03.
+  asset: Building footprint area times supplied height is assigned to D03 cells and expressed as building-volume density; this replaces the OSM floor-area proxy.
+  rdls: Uploaded 1 km RDLS is used directly; it combines elevation range and non-flat-area proportion and is normalized by the 500 m reference mountain height.
+  terrain_direction: SL and RDLS follow the positive signs in frame.pdf Table 2; the conflicting negative statement in the paper body is retained as a QC limitation.
+  interpretation: Joint FDDA path-intensity-structure scenario response, not a pure path or pure intensity causal effect.
+  primary_mechanism: Within each scenario and district, area-weighted all-subsets LMG/Shapley R2 dominance decomposes log-risk spatial heterogeneity across H/E/V/A; sub-indicator index composition is shown with stacked bars. LMDI is excluded.
